@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Lucky Wheel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-overlay"></div>
+    
+    <header class="header">
+        <h1 class="logo">NEON <span>WHEEL</span></h1>
+        
+        <div class="user-controls" style="display: flex; gap: 1rem; align-items: center; margin-right: 2rem;">
+            <div id="userInfo" style="color: var(--neon-blue); font-weight: bold; font-family: 'Orbitron', sans-serif;"></div>
+            <button id="changePwdBtn" style="background: transparent; border: 1px solid var(--neon-pink); color: var(--neon-pink); padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;">Password</button>
+            <button id="logoutBtn" style="background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;">Logout</button>
+        </div>
+
+        <div class="balance-container">
+            <span class="balance-label">BALANCE</span>
+            <div class="balance-value">$<span id="balanceAmount">---.--</span></div>
+        </div>
+    </header>
+
+    <!-- Change Password Modal -->
+    <div id="pwdModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center;">
+        <div style="background: var(--bg-dark); padding: 2rem; border: 1px solid var(--neon-purple); border-radius: 12px; display: flex; flex-direction: column; gap: 1rem; width: 300px;">
+            <h3 style="color: var(--neon-blue); font-family: 'Orbitron', sans-serif; text-align: center;">Change Password</h3>
+            <input type="password" id="newPwdInput" placeholder="New Password" style="padding: 0.8rem; background: #111; color: #fff; border: 1px solid var(--neon-pink); border-radius: 4px; outline: none;">
+            <button id="savePwdBtn" style="padding: 0.8rem; background: transparent; border: 1px solid var(--neon-green); color: var(--neon-green); cursor: pointer; border-radius: 4px;">Save</button>
+            <button id="closePwdBtn" style="padding: 0.8rem; background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); cursor: pointer; border-radius: 4px;">Cancel</button>
+        </div>
+    </div>
+
+    <main class="game-container">
+        <div class="wheel-wrapper">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel">
+                <!-- 8 segments -->
+                <div class="segment seg-0" style="--i:0;"><span>0x</span></div>
+                <div class="segment seg-1" style="--i:1;"><span>2x</span></div>
+                <div class="segment seg-2" style="--i:2;"><span>0.5x</span></div>
+                <div class="segment seg-3" style="--i:3;"><span>5x</span></div>
+                <div class="segment seg-4" style="--i:4;"><span>0x</span></div>
+                <div class="segment seg-5" style="--i:5;"><span>1.5x</span></div>
+                <div class="segment seg-6" style="--i:6;"><span>0x</span></div>
+                <div class="segment seg-7" style="--i:7;"><span>10x</span></div>
+            </div>
+            <div class="wheel-center"></div>
+        </div>
+
+        <div class="controls">
+            <div class="message-area" id="messageArea">Place your bet and spin!</div>
+            
+            <div class="bet-input-wrapper">
+                <label for="betAmount">BET AMOUNT</label>
+                <div class="input-group">
+                    <span class="currency-symbol">$</span>
+                    <input type="number" id="betAmount" value="10" min="1" step="1">
+                </div>
+            </div>
+            
+            <button id="spinBtn" class="spin-btn">
+                <span>SPIN NOW</span>
+                <div class="btn-glow"></div>
+            </button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

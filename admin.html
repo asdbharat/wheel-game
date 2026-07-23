@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Neon Wheel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(0,0,0,0.5);
+            border-radius: 12px;
+            border: 1px solid var(--neon-purple);
+        }
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-blue);
+            margin-bottom: 1.5rem;
+        }
+        .control-panel {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        select {
+            padding: 0.5rem;
+            background: #111;
+            color: #fff;
+            border: 1px solid var(--neon-pink);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            color: var(--neon-pink);
+            font-family: 'Orbitron', sans-serif;
+        }
+        .password-col {
+            font-family: monospace;
+            color: var(--neon-yellow);
+        }
+        .admin-header-nav {
+            display: flex;
+            gap: 1rem;
+        }
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .nav-btn:hover {
+            background: rgba(0, 243, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1 class="logo">ADMIN <span>PANEL</span></h1>
+        <div class="admin-header-nav">
+            <a href="index.html" class="nav-btn">PLAY GAME</a>
+            <button id="logoutBtn" class="nav-btn">LOGOUT</button>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <h2>Game Controls</h2>
+        <div class="control-panel">
+            <label>Set Wheel Outcome:</label>
+            <select id="riggedSelect">
+                <option value="random">Random (Fair)</option>
+                <option value="0">0: 0x</option>
+                <option value="1">1: 2x</option>
+                <option value="2">2: 0.5x</option>
+                <option value="3">3: 5x</option>
+                <option value="4">4: 0x</option>
+                <option value="5">5: 1.5x</option>
+                <option value="6">6: 0x</option>
+                <option value="7">7: 10x</option>
+            </select>
+            <button id="saveRigBtn" class="nav-btn" style="border-color: var(--neon-green); color: var(--neon-green);">SAVE</button>
+            <span id="saveMsg"></span>
+        </div>
+
+        <h2>User Management</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Balance</th>
+                    <th>Password (Plain Text)</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                <!-- Users will be loaded here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadAdminData();
+
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await fetch('backend/logout.php');
+                window.location.href = 'login.html';
+            });
+
+            document.getElementById('saveRigBtn').addEventListener('click', async () => {
+                const val = document.getElementById('riggedSelect').value;
+                try {
+                    const res = await fetch('backend/admin.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ rigged_segment: val })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        const msg = document.getElementById('saveMsg');
+                        msg.textContent = 'Saved!';
+                        msg.style.color = 'var(--neon-green)';
+                        setTimeout(() => msg.textContent = '', 2000);
+                    } else {
+                        alert(data.error);
+                    }
+                } catch(e) {
+                    alert('Error saving');
+                }
+            });
+        });
+
+        async function loadAdminData() {
+            try {
+                const res = await fetch('backend/admin.php');
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                document.getElementById('riggedSelect').value = data.rigged_segment;
+
+                const tbody = document.getElementById('userTableBody');
+                tbody.innerHTML = '';
+                data.users.forEach(u => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${u.id}</td>
+                        <td>${u.username}</td>
+                        <td>${u.role}</td>
+                        <td>$${parseFloat(u.balance).toFixed(2)}</td>
+                        <td class="password-col">${u.password}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+                alert("Failed to load admin data");
+            }
+        }
+    </script>
+</body>
+</html>

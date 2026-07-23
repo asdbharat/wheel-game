@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Neon Wheel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.2);
+            width: 100%;
+            max-width: 400px;
+            margin-top: 5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .auth-container h2 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+        .auth-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .auth-input:focus {
+            border-color: var(--neon-pink);
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            border: 2px solid var(--neon-pink);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .auth-btn:hover {
+            background: rgba(255,0,85,0.2);
+            box-shadow: 0 0 15px rgba(255,0,85,0.4);
+        }
+        .toggle-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .toggle-text span {
+            color: var(--neon-blue);
+        }
+        #authMessage {
+            text-align: center;
+            font-weight: bold;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header" style="justify-content: center;">
+        <h1 class="logo">NEON <span>WHEEL</span></h1>
+    </header>
+
+    <div class="auth-container">
+        <h2 id="authTitle">LOGIN</h2>
+        
+        <input type="text" id="username" class="auth-input" placeholder="Username">
+        <input type="password" id="password" class="auth-input" placeholder="Password">
+        
+        <div id="authMessage"></div>
+        
+        <button id="authBtn" class="auth-btn">LOGIN</button>
+        
+        <div class="toggle-text" id="toggleAuth">
+            Need an account? <span>Register here</span>
+        </div>
+    </div>
+
+    <script>
+        let isLogin = true;
+        const authTitle = document.getElementById('authTitle');
+        const authBtn = document.getElementById('authBtn');
+        const toggleAuth = document.getElementById('toggleAuth');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const authMessage = document.getElementById('authMessage');
+
+        toggleAuth.addEventListener('click', () => {
+            isLogin = !isLogin;
+            authTitle.textContent = isLogin ? 'LOGIN' : 'REGISTER';
+            authBtn.textContent = isLogin ? 'LOGIN' : 'REGISTER';
+            toggleAuth.innerHTML = isLogin 
+                ? 'Need an account? <span>Register here</span>' 
+                : 'Already have an account? <span>Login here</span>';
+            authMessage.textContent = '';
+        });
+
+        authBtn.addEventListener('click', async () => {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!username || !password) {
+                showMessage('Please fill all fields', 'red');
+                return;
+            }
+
+            const endpoint = isLogin ? 'backend/login.php' : 'backend/register.php';
+            
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (data.error) {
+                    showMessage(data.error, 'red');
+                } else {
+                    showMessage('Success!', 'var(--neon-green)');
+                    setTimeout(() => {
+                        if (data.role === 'admin') {
+                            window.location.href = 'admin.html';
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    }, 1000);
+                }
+            } catch (err) {
+                showMessage('Server error', 'red');
+            }
+        });
+
+        function showMessage(msg, color) {
+            authMessage.textContent = msg;
+            authMessage.style.color = color;
+        }
+    </script>
+</body>
+</html>
